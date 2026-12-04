@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="The big display for a Bon Temps Board — live pins, stats, and local sponsors on the downtown screen." />
+  <link rel="canonical" href="https://bontempsboards.applifyhq.com/display.html" />
+  <script>
+    if (location.hostname.endsWith(".pages.dev")) {
+      location.replace("https://bontempsboards.applifyhq.com" + location.pathname + location.search + location.hash);
+    }
+  </script>
+  <title>Big display — Bon Temps Boards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="display" data-page="display">
+  <div class="display-shell">
+    <div class="display-top">
+      <div>
+        <div class="dt-kicker" id="displayKicker">Eunice Cajun Mardi Gras Festival</div>
+        <h1 id="displayTitle">Where Y&rsquo;All From?</h1>
+        <div class="dt-sub">Every gold star is a visitor. The green star marks Eunice — everybody&rsquo;s headed here.</div>
+      </div>
+      <div class="scan-box">
+        <img id="qrImg" alt="QR code to join this board" />
+        <span>Scan to add<br />your hometown</span>
+        <small id="boardUrl">bontempsboards.applifyhq.com</small>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;"><div id="displayMap" role="img" aria-label="World map with gold stars marking visitor hometowns"></div></div>
+
+    <div class="display-stats">
+      <div class="dstat"><div class="num" id="statPins">0</div><div class="lbl">Pins dropped</div></div>
+      <div class="dstat"><div class="num" id="statStates">0</div><div class="lbl">States represented</div></div>
+      <div class="dstat"><div class="num" id="statCountries">0</div><div class="lbl">Countries</div></div>
+      <div class="dstat"><div class="num" id="statFar">—</div><div class="lbl" id="statFarLbl">Farthest traveler</div></div>
+    </div>
+
+    <div class="display-ticker" aria-live="polite">
+      <span class="t-tag">JUST NOW</span>
+      <span class="t-text" id="tickerText">The board is warming up…</span>
+    </div>
+
+    <div class="display-bottom">
+      <div class="dlatest">
+        <h4>Latest arrivals</h4>
+        <ul id="latestList"></ul>
+      </div>
+      <div>
+        <h4>Local sponsor — this slot pays for the board</h4>
+        <div class="ad-card">
+          <div class="ad-name" id="adName"></div>
+          <div class="ad-line" id="adLine"></div>
+          <div class="ad-meta">Sponsor slot · rotates every few seconds</div>
+        </div>
+        <div class="ad-dots" id="adDots"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Organizer console for a Bon Temps Board — moderation queue, moderators, sponsor slots, and history." />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://bontempsboards.applifyhq.com/console.html" />
+  <script>
+    if (location.hostname.endsWith(".pages.dev")) {
+      location.replace("https://bontempsboards.applifyhq.com" + location.pathname + location.search + location.hash);
+    }
+  </script>
+  <title>Organizer console — Bon Temps Boards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="console">
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">Bon Temps <span>Boards</span></a>
+      <nav>
+        <a href="./">Boards</a>
+        <a href="board.html">Check-in page</a>
+        <a href="display.html">Big display</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1 id="consoleTitle">Organizer console</h1>
+      <p class="lede" id="consoleSub">Moderation queue, moderators, sponsor slots, and history.</p>
+    </section>
+
+    <div id="errorBox" class="error hidden" role="alert"></div>
+
+    <div class="panel" id="unlockBox" style="max-width:480px;">
+      <h3>Enter your moderator code</h3>
+      <p class="panel-sub">No accounts here — your code unlocks this board&rsquo;s console on this device. It stays in this browser tab only.</p>
+      <form id="unlockForm" autocomplete="off">
+        <div class="field">
+          <label for="modCode">Moderator code</label>
+          <input id="modCode" type="text" placeholder="Your moderator code" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </div>
+        <button class="btn primary" type="submit">Unlock console</button>
+      </form>
+    </div>
+
+    <div id="consoleBody" class="hidden">
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:18px;">
+        <button class="btn small" id="refreshConsoleBtn" type="button">Refresh</button>
+        <button class="btn small" id="signOutBtn" type="button">Lock console</button>
+      </div>
+
+      <div class="org-grid">
+        <div>
+          <div class="panel" style="margin-bottom:18px;">
+            <h3>Moderation queue</h3>
+            <p class="panel-sub"><span id="modCount">…</span> · Notes from visitors wait here until you approve them. Pins themselves go live right away.</p>
+            <div id="modQueue"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Recent pins</h3>
+            <p class="panel-sub"><span id="pinCount">…</span> · Deleting a pin removes it from the map and the board. Its notes go with it.</p>
+            <div id="pinList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" style="margin-bottom:18px;">
+            <h3>Moderators</h3>
+            <p class="panel-sub">Anyone with a code can moderate this board. Add helpers here — each gets their own code.</p>
+            <div id="modList"></div>
+            <form id="addModForm" autocomplete="off" style="margin-top:14px;">
+              <div class="field">
+                <label for="newModName">Name</label>
+                <input id="newModName" type="text" placeholder="e.g. Kayla" maxlength="40" />
+              </div>
+              <div class="field">
+                <label for="newModCode">Their code <span class="opt">(at least 6 characters — share it with them directly)</span></label>
+                <input id="newModCode" type="text" placeholder="e.g. MARDI-4821" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              </div>
+              <button class="btn primary small" type="submit">Add moderator</button>
+            </form>
+          </div>
+
+          <div class="panel" style="margin-bottom:18px;">
+            <h3>Sponsor slots</h3>
+            <p class="panel-sub">These rotate on the big display. Paused slots don&rsquo;t show.</p>
+            <div id="adList"></div>
+            <form id="addAdForm" autocomplete="off" style="margin-top:14px;">
+              <div class="field">
+                <label for="newAdName">Sponsor name</label>
+                <input id="newAdName" type="text" placeholder="e.g. Prairie Cajun Kitchen" maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="newAdText">Sponsor line</label>
+                <input id="newAdText" type="text" placeholder="e.g. Boudin, cracklins & plate lunches — 2nd Street" maxlength="140" />
+              </div>
+              <div class="field">
+                <label for="newAdLink">Link <span class="opt">(optional)</span></label>
+                <input id="newAdLink" type="url" placeholder="https://…" maxlength="200" />
+              </div>
+              <button class="btn primary small" type="submit">Add sponsor slot</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>History — past editions</h3>
+            <p class="panel-sub">Every year is a fresh board, but nothing is ever wiped. Past editions stay here with their pins, so the Chamber or a group can look the data up later.</p>
+            <div id="historyList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Bon Temps Boards · organizer console</span>
+      <span>Your code is checked on the server every time — it never leaves this page except to verify.</span>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

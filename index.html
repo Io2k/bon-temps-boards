@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Bon Temps Boards — one live board for any gathering. Visitors scan a QR code, contribute from their phone, and it appears on the big screen seconds later." />
+  <link rel="canonical" href="https://bontempsboards.applifyhq.com/" />
+  <script>
+    // Canonical domain: the .pages.dev copy forwards to the real domain.
+    if (location.hostname.endsWith(".pages.dev")) {
+      location.replace("https://bontempsboards.applifyhq.com" + location.pathname + location.search + location.hash);
+    }
+  </script>
+  <title>Bon Temps Boards — One live board for any gathering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="home">
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">Bon Temps <span>Boards</span></a>
+      <nav>
+        <a href="./" class="active">Boards</a>
+        <a href="#how">How it works</a>
+        <a href="#templates">Board types</a>
+        <a href="#origin">The story</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <span class="tag"><span class="dot"></span> Live now — Eunice Cajun Mardi Gras 2027</span>
+      <h1>One live board for <span class="accent">any gathering.</span></h1>
+      <p class="lede">An organizer creates a board for their event or place. Visitors scan a QR code, contribute from their phone — <strong>no accounts, no app to install, no location permission</strong> — and it appears on the big screen seconds later. The Eunice Cajun Mardi Gras Festival is board #1: a digital version of its iconic &ldquo;Where are you from?&rdquo; pin map.</p>
+    </section>
+
+    <section class="block" id="boards">
+      <h2>Boards</h2>
+      <p class="intro-p">Live boards right now. Pick one to check in, or open its big display view.</p>
+      <div class="board-grid" id="boardList">
+        <p class="empty">Loading boards…</p>
+      </div>
+    </section>
+
+    <section class="block" id="how">
+      <h2>How every board works</h2>
+      <p class="intro-p">The map is one template. Underneath, every board — whatever type — runs on the same four mechanics. That&rsquo;s the whole product.</p>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="step-num">01</div>
+          <h3>Organizer creates a board</h3>
+          <p>Pick a template, name the event, set the dates. You get a link, a QR code, and a full-screen display view.</p>
+        </div>
+        <div class="how-card">
+          <div class="step-num">02</div>
+          <h3>Visitors scan &amp; contribute</h3>
+          <p>The QR code is on signs, tables, and the screen itself. No accounts, no app install, no passwords — a phone browser is all it takes.</p>
+        </div>
+        <div class="how-card">
+          <div class="step-num">03</div>
+          <h3>It shows up live</h3>
+          <p>Pins, photos, shout-outs, and votes hit the big display in seconds. The same board is viewable in the app for anyone who wants to follow along.</p>
+        </div>
+        <div class="how-card">
+          <div class="step-num">04</div>
+          <h3>Ads pay for it</h3>
+          <p>Local sponsor slots rotate on the big display — sold direct to businesses near the event, like the IronBoard model.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="templates">
+      <h2>Board types, one platform</h2>
+      <p class="intro-p">The map board is template #1 — the one Eunice gets. The others follow the same idea pointed at different gatherings.</p>
+      <div class="tpl-grid">
+        <div class="tpl">
+          <div class="tpl-head">
+            <div class="tpl-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+            <div><h3>Where Y&rsquo;All From — map</h3><div class="tpl-use">Festivals · visitor centers · churches · museums</div></div>
+            <span class="live-tag">Live now</span>
+          </div>
+          <div class="tpl-body">
+            <p>The digital pin map. Visitors type their hometown — never their current location — and a star lands on the big map. Tallies by state, farthest traveler, latest arrivals. <a href="board.html?slug=eunice-mg27">Open board #1 &rarr;</a></p>
+          </div>
+        </div>
+        <div class="tpl">
+          <div class="tpl-head">
+            <div class="tpl-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></div>
+            <div><h3>Shout-Out Wall</h3><div class="tpl-use">Weddings · reunions · graduations · church socials</div></div>
+            <span class="soon-tag">On the map board</span>
+          </div>
+          <div class="tpl-body">
+            <p>A guestbook that lives on the wall instead of in a book by the door. On map boards, the check-in note is the shout-out — a moderator approves it before it shows.</p>
+          </div>
+        </div>
+        <div class="tpl">
+          <div class="tpl-head">
+            <div class="tpl-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+            <div><h3>Live Poll</h3><div class="tpl-use">Cook-offs · contests · crowd picks · trivia nights</div></div>
+            <span class="soon-tag">Coming soon</span>
+          </div>
+          <div class="tpl-body">
+            <p>One question, instant results on the big screen. No accounts — one vote per phone. First up after the map: the cook-off boards Ian liked.</p>
+          </div>
+        </div>
+        <div class="tpl">
+          <div class="tpl-head">
+            <div class="tpl-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg></div>
+            <div><h3>Leaderboard &amp; Cook-Off</h3><div class="tpl-use">Gyms · tournaments · cook-offs · fundraisers</div></div>
+            <span class="soon-tag">Coming soon</span>
+          </div>
+          <div class="tpl-body">
+            <p>The IronBoard pattern, generalized: rankings update live on the display as results come in — including cook-off judging and People&rsquo;s Choice.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="origin">
+      <h2>Where this comes from</h2>
+      <p class="intro-p">This isn&rsquo;t a new idea looking for a problem. It&rsquo;s a beloved paper-and-stickers tradition, rebuilt so it can run anywhere.</p>
+      <div class="panel">
+        <h3>The original board</h3>
+        <p class="panel-sub">The Eunice Cajun Mardi Gras Festival keeps a big dark-purple wall map titled <strong>&ldquo;Where are you from?&rdquo;</strong> Visitors take a star sticker, find their hometown, and stick it on. The festival itself calls the map <strong>&ldquo;iconic.&rdquo;</strong> Photos from recent festivals show exactly what you&rsquo;d hope: a heavy cluster over Louisiana, and stars scattered from Palm Beach, Florida to southern Minnesota.</p>
+        <p class="panel-sub">See it: <a href="https://facebook.com/100063546967948/posts/pfbid02EeZZ6WAtHpPSfgGzYpWRNdR5jzhznjWS7As9ceYFkPJRUPDTu5sWiwwWK41kWpggl/" target="_blank" rel="noopener">the festival&rsquo;s own post about the map</a> · <a href="https://facebook.com/1611486686/posts/pfbid02ukRHrLdtew8tFQMoDJdRfeDtkvha5q1KBv6MJwKemqwpbZGNTR1BbCxjhWJoq8fGl/" target="_blank" rel="noopener">2025 photos of visitors placing stars</a></p>
+        <p class="panel-sub"><strong>Timing:</strong> the 2027 festival runs Feb 5–9, downtown Eunice, 300 S. 2nd St. Free admission, family friendly, culminating in the Courir de Mardi Gras on Fat Tuesday, Feb 9.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Bon Temps Boards · an ApplifyHQ project</span>
+      <span>No accounts. No GPS. Your pin shows your hometown, never where you&rsquo;re standing.</span>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

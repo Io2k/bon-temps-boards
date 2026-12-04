@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Check in to a Bon Temps Board — put your hometown on the big map downtown. No account, no GPS." />
+  <link rel="canonical" href="https://bontempsboards.applifyhq.com/board.html" />
+  <script>
+    if (location.hostname.endsWith(".pages.dev")) {
+      location.replace("https://bontempsboards.applifyhq.com" + location.pathname + location.search + location.hash);
+    }
+  </script>
+  <title>Where Y&rsquo;All From? — Bon Temps Boards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="board">
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">Bon Temps <span>Boards</span></a>
+      <nav>
+        <a href="./">Boards</a>
+        <a id="displayLink" href="display.html">Big display</a>
+        <a id="consoleLink" href="console.html">Organizer console</a>
+      </nav>
+    </header>
+
+    <div class="stage-head">
+      <div>
+        <span class="live-pill"><span class="pulse"></span> LIVE</span>
+        <h2 id="boardTitle">Where Y&rsquo;All From?</h2>
+        <p><span id="boardKicker">Eunice Cajun Mardi Gras Festival</span> · <span id="boardDates"></span> — <span id="boardSub"></span></p>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error hidden" role="alert"></div>
+
+    <div class="stage">
+      <div>
+        <div class="panel">
+          <h3>Drop your pin</h3>
+          <p class="panel-sub">You&rsquo;re here at the festival — tell the map where you came <em>from</em>. We never ask for your current location.</p>
+          <form id="checkinForm" autocomplete="off">
+            <div class="field">
+              <label for="visitorName">Your name <span class="opt">(optional — first name is plenty)</span></label>
+              <input id="visitorName" type="text" placeholder="e.g. Marie" maxlength="24" />
+            </div>
+            <div class="field">
+              <label for="hometown">Where are you from?</label>
+              <input id="hometown" type="text" placeholder="Start typing a town…" maxlength="60" autocomplete="off" />
+              <div class="suggest" id="suggestBox" role="listbox" aria-label="Hometown suggestions"></div>
+              <p class="hint">Pick from the list so your pin lands in the right spot.</p>
+            </div>
+            <div class="field">
+              <label for="visitorNote">Say something <span class="opt">(optional — a moderator approves notes before they show)</span></label>
+              <input id="visitorNote" type="text" placeholder="e.g. First Courir — laissez les bons temps!" maxlength="140" />
+            </div>
+            <button class="checkin-btn" id="checkinBtn" type="submit" disabled>Put me on the map</button>
+            <p class="fineprint">No account. No GPS. Your pin shows your hometown, never where you&rsquo;re standing. Your name and hometown go live right away; your note waits for a moderator.</p>
+          </form>
+          <div class="toast" id="phoneToast" role="status">
+            <strong>You&rsquo;re on the board!</strong>
+            <span id="toastText">Look up at the big screen downtown — your pin just dropped.</span>
+          </div>
+        </div>
+
+        <div class="latest">
+          <h4>Latest arrivals</h4>
+          <ul id="latestList"></ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="map-box"><div id="map" role="img" aria-label="World map with gold stars marking visitor hometowns"></div></div>
+        <div class="stats">
+          <div class="stat"><div class="num" id="statPins">0</div><div class="lbl">Pins dropped</div></div>
+          <div class="stat"><div class="num" id="statStates">0</div><div class="lbl">States represented</div></div>
+          <div class="stat"><div class="num" id="statCountries">0</div><div class="lbl">Countries</div></div>
+          <div class="stat"><div class="num" id="statFar">—</div><div class="lbl" id="statFarLbl">Farthest traveler</div></div>
+        </div>
+        <div class="ticker" aria-live="polite">
+          <span class="t-tag">JUST NOW</span>
+          <span class="t-text" id="tickerText">The board is warming up…</span>
+        </div>
+        <div class="latest">
+          <h4 class="wall-head">Shout-outs from the board</h4>
+          <div class="wall" id="shoutWall"></div>
+          <p class="empty hidden" id="wallEmpty">No approved shout-outs yet — yours could be the first.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Bon Temps Boards · an ApplifyHQ project</span>
+      <span>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Hometown lookup by <a href="https://nominatim.openstreetmap.org/">Nominatim</a></span>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
