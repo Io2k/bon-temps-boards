@@ -33,7 +33,15 @@
       </div>
     </div>
 
-    <div style="margin-top:16px;"><div id="displayMap" role="img" aria-label="World map with gold stars marking visitor hometowns"></div></div>
+    <div class="display-map-row">
+      <div id="displayMap" role="img" aria-label="North America map with gold stars marking visitor hometowns"></div>
+      <aside class="world-list hidden" id="worldListWrap" aria-label="Check-ins from outside North America">
+        <h4>From farther away</h4>
+        <div class="world-list-scroll" id="worldListScroll">
+          <ul id="worldList"></ul>
+        </div>
+      </aside>
+    </div>
 
     <div class="display-stats">
       <div class="dstat"><div class="num" id="statPins">0</div><div class="lbl">Pins dropped</div></div>

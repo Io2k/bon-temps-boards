@@ -9,6 +9,25 @@
   var SUPABASE_URL = "https://yumpoqjplcnrkzxrxner.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1bXBvcWpwbGNucmt6eHJ4bmVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTMzODIsImV4cCI6MjExMTk4OTM4Mn0.agRPJhYX4c_4Svi7bskqhQZAOJv-nYFPGA07vN8LlfU";
   var EUNICE = { lat: 30.495, lon: -92.419 }; // Eunice, LA — home star + distance anchor
+
+  /* North America for the big display: US, Canada, Mexico, Central
+     America and the Caribbean. Pins from anywhere else go in the
+     "From farther away" side list instead of on the map. */
+  var NA_CODES = {
+    US: 1, CA: 1, MX: 1,
+    GT: 1, BZ: 1, HN: 1, SV: 1, NI: 1, CR: 1, PA: 1,
+    BS: 1, BB: 1, CU: 1, DO: 1, HT: 1, JM: 1, TT: 1,
+    AG: 1, KN: 1, LC: 1, VC: 1, GD: 1, DM: 1,
+    KY: 1, TC: 1, VG: 1, VI: 1, PR: 1, GU: 1, AS: 1, MP: 1,
+    AW: 1, CW: 1, SX: 1, BQ: 1, BL: 1, MF: 1, MQ: 1, GP: 1, PM: 1
+  };
+  var NA_BOUNDS = [[7, -168], [72, -52]]; // rough North America box
+  function isNorthAmerica(pin) {
+    var cc = (pin.country_code || "").toUpperCase();
+    if (cc) return !!NA_CODES[cc];
+    // No country code stored — fall back to the geographic box.
+    return pin.latitude >= 7 && pin.latitude <= 72 && pin.longitude >= -168 && pin.longitude <= -52;
+  }
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   /* ---------------- helpers ---------------- */
@@ -147,7 +166,17 @@
       zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 2, maxZoom: 14,
       worldCopyJump: true, attributionControl: true
     });
-    map.setView([opts.lat || 25, opts.lon || -30], opts.zoom || 2.5);
+    if (opts.bounds) {
+      // Locked to the given region: fit it, then don't let the view zoom
+      // out past it or pan away from it.
+      map.fitBounds(opts.bounds, { padding: [12, 12] });
+      map.setMinZoom(map.getZoom());
+      map.setMaxBounds(L.latLngBounds(
+        [[opts.bounds[0][0] - 4, opts.bounds[0][1] - 8],
+         [opts.bounds[1][0] + 4, opts.bounds[1][1] + 8]]));
+    } else {
+      map.setView([opts.lat || 25, opts.lon || -30], opts.zoom || 2.5);
+    }
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -461,7 +490,7 @@
       }
       var boardUrl = $("boardUrl");
       if (boardUrl) boardUrl.textContent = window.location.host + "/board.html?slug=" + b.slug;
-      map = makeMap("displayMap", { lat: 25, lon: -30, zoom: 2.5 });
+      map = makeMap("displayMap", { bounds: NA_BOUNDS });
       refreshDisplay(true);
       setInterval(function () { refreshDisplay(false); }, 15000);
       loadAdSlots(board.id).then(function (slots) {
@@ -499,6 +528,44 @@
         });
       }
     }
+    var worldScrollTimer = null, worldPauseUntil = 0, worldSig = "";
+    function renderWorldList(worldPins) {
+      var wrap = $("worldListWrap"), list = $("worldList"), scroller = $("worldListScroll");
+      if (!wrap || !list || !scroller) return;
+      var sig = worldPins.map(function (p) { return p.id; }).join(",");
+      if (sig === worldSig) return; // nothing changed — keep the scroll where it is
+      worldSig = sig;
+      if (!worldPins.length) {
+        wrap.classList.add("hidden");
+        if (worldScrollTimer) { clearInterval(worldScrollTimer); worldScrollTimer = null; }
+        return;
+      }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      worldPins.forEach(function (p) {
+        var li = document.createElement("li");
+        var who = document.createElement("span"); who.className = "who"; who.textContent = p.display_name || "A visitor";
+        var from = document.createElement("span"); from.className = "from"; from.textContent = p.hometown;
+        var miles = document.createElement("span"); miles.className = "miles";
+        miles.textContent = fmtMi(haversineMi(EUNICE.lat, EUNICE.lon, p.latitude, p.longitude)) + " away";
+        li.appendChild(who); li.appendChild(from); li.appendChild(miles);
+        list.appendChild(li);
+      });
+      // Auto-scroll when the list is taller than its box: drift down
+      // slowly, rest a moment at the top, then loop again.
+      if (worldScrollTimer) { clearInterval(worldScrollTimer); worldScrollTimer = null; }
+      scroller.scrollTop = 0;
+      worldScrollTimer = setInterval(function () {
+        if (Date.now() < worldPauseUntil) return;
+        if (scroller.scrollHeight <= scroller.clientHeight + 1) return;
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) {
+          worldPauseUntil = Date.now() + 2500;
+          scroller.scrollTop = 0;
+        } else {
+          scroller.scrollTop += 1;
+        }
+      }, 50);
+    }
     function refreshDisplay(first) {
       if (!board) return;
       Promise.all([loadPins(board.id), loadApprovedComments(board.id, 50)])
@@ -506,12 +573,17 @@
           var pins = pair[0], comments = pair[1];
           var commentByPin = {};
           comments.forEach(function (c) { if (c.pin_id) commentByPin[c.pin_id] = c.text; });
+          var naPins = [], worldPins = [];
           pins.forEach(function (p) {
+            if (isNorthAmerica(p)) naPins.push(p); else worldPins.push(p);
+          });
+          naPins.forEach(function (p) {
             if (!knownPins[p.id]) {
               knownPins[p.id] = true;
               if (map) addPinMarker(map, p, !first, commentByPin);
             }
           });
+          renderWorldList(worldPins);
           renderStats("stat", computeStats(pins));
           renderLatest($("latestList"), pins, 5);
           var tick = $("tickerText");
