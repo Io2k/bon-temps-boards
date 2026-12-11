@@ -10,12 +10,10 @@
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1bXBvcWpwbGNucmt6eHJ4bmVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTMzODIsImV4cCI6MjExMTk4OTM4Mn0.agRPJhYX4c_4Svi7bskqhQZAOJv-nYFPGA07vN8LlfU";
   var EUNICE = { lat: 30.495, lon: -92.419 }; // Eunice, LA — home star + distance anchor
 
-  /* Mainland US for the big display. Pins from anywhere else go in the
-     "From farther away" side list; Alaska and Hawaii pins get small
-     inset maps in the corner of the main map. */
+  /* Mainland US for the big display. Pins from anywhere else —
+     including Alaska and Hawaii — go in the "From farther away"
+     side list instead of on the map. */
   var US_BOUNDS = [[24, -126], [50, -66]]; // mainland US box
-  var AK_BOUNDS = [[51, -180], [72, -129]]; // Alaska
-  var HI_BOUNDS = [[18.5, -161], [22.5, -154.5]]; // Hawaii
   function isMainlandUS(pin) {
     var cc = (pin.country_code || "").toUpperCase();
     if (cc === "US") {
@@ -25,18 +23,6 @@
     if (cc) return false;
     // No country code stored — fall back to the geographic box.
     return pin.latitude >= 24 && pin.latitude <= 50 && pin.longitude >= -126 && pin.longitude <= -66;
-  }
-  function isAlaska(pin) {
-    var cc = (pin.country_code || "").toUpperCase();
-    if (cc === "US") return (pin.state_region || "").toLowerCase() === "alaska";
-    if (cc) return false;
-    return pin.latitude >= 51 && pin.latitude <= 72 && pin.longitude >= -180 && pin.longitude <= -129;
-  }
-  function isHawaii(pin) {
-    var cc = (pin.country_code || "").toUpperCase();
-    if (cc === "US") return (pin.state_region || "").toLowerCase() === "hawaii";
-    if (cc) return false;
-    return pin.latitude >= 18.5 && pin.latitude <= 22.5 && pin.longitude >= -161 && pin.longitude <= -154.5;
   }
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -261,22 +247,6 @@
       style: { color: "#7a6a9e", weight: 1.2, opacity: 0.85, fillOpacity: 0 },
       interactive: false
     }).addTo(map);
-  }
-  function makeInset(elId, bounds, stateName) {
-    var m = L.map(elId, {
-      zoomSnap: 0.25, zoomDelta: 0.5, attributionControl: false,
-      zoomControl: false, scrollWheelZoom: false, doubleClickZoom: false,
-      dragging: false, boxZoom: false, keyboard: false
-    });
-    var lonSpan = bounds[1][1] - bounds[0][1];
-    var el = document.getElementById(elId);
-    var w = (el && el.clientWidth) || 180;
-    var z = Math.log2(w / (lonSpan / 360 * 256));
-    m.setView([(bounds[0][0] + bounds[1][0]) / 2, (bounds[0][1] + bounds[1][1]) / 2], z);
-    m.setMinZoom(z); m.setMaxZoom(z);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(m);
-    loadStateOutlines().then(function () { addStateOutlines(m, stateName); });
-    return m;
   }
 
   /* ---------------- stats ---------------- */
@@ -554,7 +524,6 @@
   function initDisplay() {
     var slug = qs("board") || "eunice-mg27";
     var board = null, map = null, knownPins = {}, adIdx = 0, ads = [];
-    var akMap = null, hiMap = null, akKnown = {}, hiKnown = {};
     loadBoard(slug).then(function (b) {
       board = b;
       var ed = b.editions || {}, ev = ed.events || {};
@@ -573,8 +542,6 @@
       if (boardUrl) boardUrl.textContent = window.location.host + "/board.html?slug=" + b.slug;
       map = makeMap("displayMap", { bounds: US_BOUNDS });
       loadStateOutlines().then(function () { addStateOutlines(map); });
-      akMap = makeInset("akMap", AK_BOUNDS, "Alaska");
-      hiMap = makeInset("hiMap", HI_BOUNDS, "Hawaii");
       refreshDisplay(true);
       setInterval(function () { refreshDisplay(false); }, 15000);
       loadAdSlots(board.id).then(function (slots) {
@@ -650,16 +617,18 @@
         }
       }, 50);
     }
-    var displayFitWidth = 0;
+    var displayFitWidth = 0, displayFitHeight = 0;
     function fitDisplayMap() {
-      // The map's width changes when the "From farther away" list
-      // appears or disappears, and Leaflet doesn't notice on its own —
-      // re-fit the whole mainland-US frame whenever the width moves,
+      // The map's size changes when the "From farther away" list
+      // appears or disappears, and when the latest-arrivals list
+      // populates, and Leaflet doesn't notice on its own — re-fit the
+      // whole mainland-US frame whenever the width OR the height moves,
       // so the full latitude span (Eunice included) stays in view.
       if (!map) return;
-      var w = map.getContainer().clientWidth;
-      if (!w || w === displayFitWidth) return;
-      displayFitWidth = w;
+      var c = map.getContainer();
+      var w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h || (w === displayFitWidth && h === displayFitHeight)) return;
+      displayFitWidth = w; displayFitHeight = h;
       map.invalidateSize();
       map.fitBounds(L.latLngBounds(US_BOUNDS), { padding: [8, 8] });
       map.setMinZoom(map.getZoom());
@@ -671,12 +640,9 @@
           var pins = pair[0], comments = pair[1];
           var commentByPin = {};
           comments.forEach(function (c) { if (c.pin_id) commentByPin[c.pin_id] = c.text; });
-          var usPins = [], akPins = [], hiPins = [], worldPins = [];
+          var usPins = [], worldPins = [];
           pins.forEach(function (p) {
-            if (isMainlandUS(p)) usPins.push(p);
-            else if (isAlaska(p)) akPins.push(p);
-            else if (isHawaii(p)) hiPins.push(p);
-            else worldPins.push(p);
+            if (isMainlandUS(p)) usPins.push(p); else worldPins.push(p);
           });
           usPins.forEach(function (p) {
             if (!knownPins[p.id]) {
@@ -684,22 +650,10 @@
               if (map) addPinMarker(map, p, !first, commentByPin);
             }
           });
-          akPins.forEach(function (p) {
-            if (!akKnown[p.id]) {
-              akKnown[p.id] = true;
-              if (akMap) addPinMarker(akMap, p, !first, commentByPin);
-            }
-          });
-          hiPins.forEach(function (p) {
-            if (!hiKnown[p.id]) {
-              hiKnown[p.id] = true;
-              if (hiMap) addPinMarker(hiMap, p, !first, commentByPin);
-            }
-          });
           renderWorldList(worldPins);
-          fitDisplayMap();
           renderStats("stat", computeStats(pins));
-          renderLatest($("latestList"), pins, 5);
+          renderLatest($("latestList"), pins, 4);
+          fitDisplayMap();
           var tick = $("tickerText");
           if (tick) {
             if (comments.length) {
