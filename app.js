@@ -64,23 +64,38 @@
   /* ---------------- word filter ----------------
      Light client-side guard for the obvious junk (spam links, ticket
      scalping, profanity). Real moderation is the approval queue — a
-     moderator still sees anything that gets through. */
+     moderator still sees anything that gets through.
+     Plain words match on word boundaries only, so "hell" doesn't trip
+     "Michelle" and "dick" doesn't trip "Dickinson". Phrases and
+     link-like patterns still match anywhere. Place names skip the two
+     mild words, so real towns like Hell, Michigan still work. */
   var BLOCKED = [
     "http://", "https://", "www.", ".com", "text me", "call me", "dm me",
     "free money", "crypto", "bitcoin", "cheap tickets", "selling tickets",
     "damn", "hell", "shit", "fuck", "bitch", "asshole", "bastard", "dick"
   ];
-  function trippedFilter(text) {
-    var t = " " + String(text || "").toLowerCase() + " ";
+  var BLOCKED_MILD = { "damn": 1, "hell": 1 };
+  function trippedFilter(text, forPlace) {
+    var t = String(text || "").toLowerCase();
     for (var i = 0; i < BLOCKED.length; i++) {
-      if (t.indexOf(BLOCKED[i]) !== -1) return true;
+      var w = BLOCKED[i];
+      if (forPlace && BLOCKED_MILD[w]) continue;
+      if (/^[a-z]+$/.test(w)) {
+        if (new RegExp("\\b" + w + "\\b").test(t)) return true;
+      } else if (t.indexOf(w) !== -1) {
+        return true;
+      }
     }
     return false;
   }
 
   /* ---------------- Nominatim geocoding ----------------
      1 request/second per the usage policy: debounce input, then enforce a
-     minimum gap between requests. Results are cached per query. */
+     minimum gap between requests. Results are cached per query.
+     Only real settlements can be picked — no counties, states,
+     neighborhoods or businesses. US picks must have a state, so the
+     label is always "Town, State". */
+  var PLACE_TYPES = { city: 1, town: 1, village: 1, municipality: 1, hamlet: 1 };
   var geoCache = {};
   var lastGeoAt = 0;
   var geoTimer = null;
@@ -93,14 +108,17 @@
       var wait = 1100 - (Date.now() - lastGeoAt);
       setTimeout(function () {
         lastGeoAt = Date.now();
-        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=en&q=" + encodeURIComponent(q), {
+        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=" + encodeURIComponent(q), {
           headers: { "Accept": "application/json" }
         })
           .then(function (r) { return r.json(); })
           .then(function (rows) {
-            var out = (rows || []).map(function (r) {
+            var out = (rows || []).filter(function (r) {
+              var t = String(r.addresstype || r.type || "").toLowerCase();
+              return !!PLACE_TYPES[t];
+            }).map(function (r) {
               var a = r.address || {};
-              var town = a.city || a.town || a.village || a.hamlet || a.municipality || a.county || a.state || r.name;
+              var town = a.city || a.town || a.village || a.municipality || a.hamlet || r.name;
               var state = a.state || "";
               var country = a.country || "";
               var cc = (a.country_code || "").toUpperCase();
@@ -110,6 +128,8 @@
                 country_code: cc, lat: parseFloat(r.lat), lon: parseFloat(r.lon),
                 mi: haversineMi(EUNICE.lat, EUNICE.lon, parseFloat(r.lat), parseFloat(r.lon))
               };
+            }).filter(function (x) {
+              return x.town && x.country && (x.country_code !== "US" || x.state);
             });
             geoCache[q] = out;
             cb(out);
@@ -433,7 +453,15 @@
         if (!picked) { hometownInput.focus(); return; }
         var name = ($("visitorName").value || "").trim().slice(0, 24);
         var comment = ($("visitorNote").value || "").trim().slice(0, 140);
-        if ((name && trippedFilter(name)) || (comment && trippedFilter(comment))) {
+        if (name && trippedFilter(name)) {
+          showError("Please pick a different name — that one isn't allowed on the board.");
+          return;
+        }
+        if (trippedFilter(picked.label, true)) {
+          showError("That place name isn't allowed — please pick another town.");
+          return;
+        }
+        if (comment && trippedFilter(comment)) {
           showError("That note tripped the board's word filter — try rewording it without links or ticket talk.");
           return;
         }
