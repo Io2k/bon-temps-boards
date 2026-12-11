@@ -18,12 +18,14 @@ GitHub `main`).
 - `board.html?slug=eunice-mg27` — visitor check-in (hometown + optional
   name + optional note) and the live Leaflet map (US + world).
 - `display.html?board=eunice-mg27` — the big downtown screen: live map,
-  stats, ticker, latest arrivals (newest 4, in two columns). The whole
-  page fits on one screen (no scroll) on a standard flat-panel TV, and
-  the map is the majority of the screen. The map is zoomed to the
-  mainland US with state outlines. Check-ins from outside the mainland
-  US — including Alaska and Hawaii — appear as text in a slim "From
-  farther away" side list that auto-scrolls when it outgrows the space.
+  ticker, latest arrivals (newest 4, in two columns). The whole page
+  fits on one screen (no scroll) on a standard flat-panel TV, and the
+  map is the majority of the screen. The map is zoomed to the mainland
+  US with state outlines. The right-hand column holds the four stats
+  (2&times;2) above the slim "From farther away" list, which scrolls
+  when it outgrows the space; check-ins from outside the mainland US
+  — including Alaska and Hawaii — appear there as text. The QR box
+  shows "Scan to add your hometown" on one line, no URL underneath.
   The local sponsor slot is hidden for now (Dec 11) — the ad code is
   still in app.js, so restoring it is just re-adding the ad block to
   display.html. (Alaska/Hawaii inset maps were tried Dec 11 and removed

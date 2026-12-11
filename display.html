@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body class="display" data-page="display">
   <div class="display-shell">
@@ -28,26 +28,26 @@
       </div>
       <div class="scan-box">
         <img id="qrImg" alt="QR code to join this board" />
-        <span>Scan to add<br />your hometown</span>
-        <small id="boardUrl">bontempsboards.applifyhq.com</small>
+        <span>Scan to add your hometown</span>
       </div>
     </div>
 
     <div class="display-map-row">
       <div id="displayMap" role="img" aria-label="United States map with gold stars marking visitor hometowns"></div>
-      <aside class="world-list hidden" id="worldListWrap" aria-label="Check-ins from outside the mainland United States">
-        <h4>From farther away</h4>
-        <div class="world-list-scroll" id="worldListScroll">
-          <ul id="worldList"></ul>
+      <aside class="display-side" aria-label="Board stats and check-ins from outside the mainland United States">
+        <div class="display-stats">
+          <div class="dstat"><div class="num" id="statPins">0</div><div class="lbl">Pins dropped</div></div>
+          <div class="dstat"><div class="num" id="statStates">0</div><div class="lbl">States represented</div></div>
+          <div class="dstat"><div class="num" id="statCountries">0</div><div class="lbl">Countries</div></div>
+          <div class="dstat"><div class="num" id="statFar">—</div><div class="lbl" id="statFarLbl">Farthest traveler</div></div>
+        </div>
+        <div class="world-list hidden" id="worldListWrap" aria-label="Check-ins from outside the mainland United States">
+          <h4>From farther away</h4>
+          <div class="world-list-scroll" id="worldListScroll">
+            <ul id="worldList"></ul>
+          </div>
         </div>
       </aside>
-    </div>
-
-    <div class="display-stats">
-      <div class="dstat"><div class="num" id="statPins">0</div><div class="lbl">Pins dropped</div></div>
-      <div class="dstat"><div class="num" id="statStates">0</div><div class="lbl">States represented</div></div>
-      <div class="dstat"><div class="num" id="statCountries">0</div><div class="lbl">Countries</div></div>
-      <div class="dstat"><div class="num" id="statFar">—</div><div class="lbl" id="statFarLbl">Farthest traveler</div></div>
     </div>
 
     <div class="display-ticker" aria-live="polite">

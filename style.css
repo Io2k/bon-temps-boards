@@ -242,8 +242,7 @@ body.display { background: var(--display-bg); color: var(--display-ink); }
 .display-top .dt-sub { font-size: 13.5px; color: var(--display-soft); margin-top: 2px; }
 .scan-box { text-align: center; background: var(--display-panel); border: 1px solid #452a75; border-radius: 12px; padding: 6px 10px 4px; }
 .scan-box img { width: 64px; height: 64px; display: block; margin: 0 auto 4px; background: #fff; border-radius: 6px; padding: 4px; }
-.scan-box span { font-size: 11px; font-weight: 700; display: block; line-height: 1.3; }
-.scan-box small { font-size: 10px; color: var(--display-soft); }
+.scan-box span { font-size: 11px; font-weight: 700; display: block; line-height: 1.3; white-space: nowrap; }
 .display-map-row { display: flex; gap: 12px; margin-top: 10px; align-items: stretch; }
 .display-map-row #displayMap { height: 52vh; min-height: 380px; flex: 1 1 auto; min-width: 0; background: #1d0b33; border-radius: 12px; }
 /* Big screens: the whole display fits on one screen, no page scroll.
@@ -254,7 +253,9 @@ body.display { background: var(--display-bg); color: var(--display-ink); }
   .display-map-row #displayMap { height: auto; min-height: 0; }
   .display-stats, .display-ticker, .display-bottom { flex: none; }
 }
-.world-list { flex: 0 0 264px; background: var(--display-panel); border: 1px solid #452a75; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; }
+.display-side { flex: 0 0 264px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.display-side .display-stats { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
+.world-list { flex: 1 1 auto; background: var(--display-panel); border: 1px solid #452a75; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; }
 .world-list h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--display-soft); margin: 0 0 8px; font-weight: 700; flex: none; }
 .world-list-scroll { overflow: hidden; flex: 1 1 auto; min-height: 0; }
 .world-list ul { list-style: none; margin: 0; padding: 0; }
@@ -265,7 +266,7 @@ body.display { background: var(--display-bg); color: var(--display-ink); }
 .world-list .miles { color: var(--gold-bright); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
 @media (max-width: 700px) {
   .display-map-row { flex-direction: column; }
-  .world-list { flex-basis: auto; }
+  .display-side { flex-basis: auto; }
   .world-list-scroll { max-height: 220px; }
 }
 .display-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
