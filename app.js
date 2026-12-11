@@ -201,19 +201,12 @@
       worldCopyJump: true, attributionControl: true
     });
     if (opts.bounds) {
-      // Locked to the given region. A wide screen can't fit all of the
-      // region's latitude and show nothing else, so fit the longitude
-      // span to the width instead: the region fills the frame, and the
-      // far north / far south sit just outside it (still reachable by
-      // panning).
-      var el = document.getElementById(elId);
-      var lonSpan = opts.bounds[1][1] - opts.bounds[0][1];
-      var w = (el && el.clientWidth) || 1200;
-      var z = Math.log2(w / (lonSpan / 360 * 256));
-      var centerLat = (opts.centerLat != null ? opts.centerLat : (opts.bounds[0][0] + opts.bounds[1][0]) / 2);
-      var centerLon = (opts.bounds[0][1] + opts.bounds[1][1]) / 2;
-      map.setView([centerLat, centerLon], z);
-      map.setMinZoom(z);
+      // Locked to the given region. Fit the whole region in the frame
+      // (fitBounds picks the zoom from whichever dimension is tighter),
+      // so the full latitude span stays visible at any screen size.
+      // Panning can still reach just past the edges.
+      map.fitBounds(L.latLngBounds(opts.bounds), { padding: [8, 8] });
+      map.setMinZoom(map.getZoom());
       map.setMaxBounds(L.latLngBounds(
         [[opts.bounds[0][0] - 4, opts.bounds[0][1] - 8],
          [opts.bounds[1][0] + 4, opts.bounds[1][1] + 8]]));
@@ -578,7 +571,7 @@
       }
       var boardUrl = $("boardUrl");
       if (boardUrl) boardUrl.textContent = window.location.host + "/board.html?slug=" + b.slug;
-      map = makeMap("displayMap", { bounds: US_BOUNDS, centerLat: 38 });
+      map = makeMap("displayMap", { bounds: US_BOUNDS });
       loadStateOutlines().then(function () { addStateOutlines(map); });
       akMap = makeInset("akMap", AK_BOUNDS, "Alaska");
       hiMap = makeInset("hiMap", HI_BOUNDS, "Hawaii");
@@ -661,16 +654,15 @@
     function fitDisplayMap() {
       // The map's width changes when the "From farther away" list
       // appears or disappears, and Leaflet doesn't notice on its own —
-      // re-fit the mainland-US framing whenever the width moves.
+      // re-fit the whole mainland-US frame whenever the width moves,
+      // so the full latitude span (Eunice included) stays in view.
       if (!map) return;
       var w = map.getContainer().clientWidth;
       if (!w || w === displayFitWidth) return;
       displayFitWidth = w;
       map.invalidateSize();
-      var lonSpan = US_BOUNDS[1][1] - US_BOUNDS[0][1];
-      var z = Math.log2(w / (lonSpan / 360 * 256));
-      map.setView([38, -96], z);
-      map.setMinZoom(z);
+      map.fitBounds(L.latLngBounds(US_BOUNDS), { padding: [8, 8] });
+      map.setMinZoom(map.getZoom());
     }
     function refreshDisplay(first) {
       if (!board) return;
