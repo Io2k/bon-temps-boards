@@ -16,11 +16,12 @@ GitHub `main`).
 - `board.html?slug=eunice-mg27` — visitor check-in (hometown + optional
   name + optional note) and the live Leaflet map (US + world).
 - `display.html?board=eunice-mg27` — the big downtown screen: live map,
-  stats, ticker, latest arrivals, rotating local sponsor slots. The map
-  shows North America only (US, Canada, Mexico, Central America,
-  Caribbean) and stays locked there; check-ins from anywhere else appear
-  as text in a slim "From farther away" side list that auto-scrolls when
-  it outgrows the space.
+  stats, ticker, latest arrivals, rotating local sponsor slots. The whole
+  page fits on one screen (no scroll) on a standard flat-panel TV. The map
+  is zoomed to the mainland US with state outlines; Alaska and Hawaii get
+  small inset maps in the corner. Check-ins from outside the mainland US
+  appear as text in a slim "From farther away" side list that auto-scrolls
+  when it outgrows the space.
 - `console.html?board=eunice-mg27` — organizer console, unlocked with a
   moderator code (no accounts).
 

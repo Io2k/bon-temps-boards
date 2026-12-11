@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body class="display" data-page="display">
   <div class="display-shell">
@@ -34,8 +34,12 @@
     </div>
 
     <div class="display-map-row">
-      <div id="displayMap" role="img" aria-label="North America map with gold stars marking visitor hometowns"></div>
-      <aside class="world-list hidden" id="worldListWrap" aria-label="Check-ins from outside North America">
+      <div id="displayMap" role="img" aria-label="United States map with gold stars marking visitor hometowns"></div>
+      <div class="insets" aria-hidden="true">
+        <div class="inset"><div id="akMap"></div><span>Alaska</span></div>
+        <div class="inset"><div id="hiMap"></div><span>Hawaii</span></div>
+      </div>
+      <aside class="world-list hidden" id="worldListWrap" aria-label="Check-ins from outside the mainland United States">
         <h4>From farther away</h4>
         <div class="world-list-scroll" id="worldListScroll">
           <ul id="worldList"></ul>
@@ -73,6 +77,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
