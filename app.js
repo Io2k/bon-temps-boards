@@ -60,6 +60,10 @@
     var el = $("errorBox");
     if (el) { el.textContent = msg; el.classList.remove("hidden"); }
   }
+  function hideError() {
+    var el = $("errorBox");
+    if (el) el.classList.add("hidden");
+  }
 
   /* ---------------- word filter ----------------
      Light client-side guard for the obvious junk (spam links, ticket
@@ -450,6 +454,7 @@
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!board) return;
+        hideError();
         if (!picked) { hometownInput.focus(); return; }
         var name = ($("visitorName").value || "").trim().slice(0, 24);
         var comment = ($("visitorNote").value || "").trim().slice(0, 140);
