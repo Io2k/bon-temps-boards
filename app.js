@@ -167,10 +167,20 @@
       worldCopyJump: true, attributionControl: true
     });
     if (opts.bounds) {
-      // Locked to the given region: fit it, then don't let the view zoom
-      // out past it or pan away from it.
-      map.fitBounds(opts.bounds, { padding: [12, 12] });
-      map.setMinZoom(map.getZoom());
+      // Locked to the given region. A wide screen can't fit all of the
+      // region's latitude and show nothing else, so fit the longitude
+      // span to the width instead: the continent fills the frame, and
+      // the far north / far south sit just outside it (still reachable
+      // by panning). Centered on lat 35 to keep the US, Canada's
+      // population belt, Mexico and the Caribbean in frame.
+      var el = document.getElementById(elId);
+      var lonSpan = opts.bounds[1][1] - opts.bounds[0][1];
+      var w = (el && el.clientWidth) || 1200;
+      var z = Math.log2(w / (lonSpan / 360 * 256));
+      var centerLat = (opts.centerLat != null ? opts.centerLat : (opts.bounds[0][0] + opts.bounds[1][0]) / 2);
+      var centerLon = (opts.bounds[0][1] + opts.bounds[1][1]) / 2;
+      map.setView([centerLat, centerLon], z);
+      map.setMinZoom(z);
       map.setMaxBounds(L.latLngBounds(
         [[opts.bounds[0][0] - 4, opts.bounds[0][1] - 8],
          [opts.bounds[1][0] + 4, opts.bounds[1][1] + 8]]));
@@ -490,7 +500,7 @@
       }
       var boardUrl = $("boardUrl");
       if (boardUrl) boardUrl.textContent = window.location.host + "/board.html?slug=" + b.slug;
-      map = makeMap("displayMap", { bounds: NA_BOUNDS });
+      map = makeMap("displayMap", { bounds: NA_BOUNDS, centerLat: 35 });
       refreshDisplay(true);
       setInterval(function () { refreshDisplay(false); }, 15000);
       loadAdSlots(board.id).then(function (slots) {
