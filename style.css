@@ -253,8 +253,15 @@ body.display { background: var(--display-bg); color: var(--display-ink); }
   .display-map-row #displayMap { height: auto; min-height: 0; }
   .display-stats, .display-ticker, .display-bottom { flex: none; }
 }
-.display-side { flex: 0 0 264px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.display-side .display-stats { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
+.display-side { flex: 0 0 264px; display: grid; min-height: 0; overflow: hidden; }
+/* Side column switcher: stats and "From farther away" share the column,
+   cross-fading every few seconds. Both panels sit in the same grid cell. */
+.side-panel { grid-area: 1 / 1; min-height: 0; display: flex; flex-direction: column; transition: opacity .6s ease, transform .6s ease; }
+.side-panel.is-hidden { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.side-panel h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--display-soft); margin: 0 0 8px; font-weight: 700; flex: none; }
+.side-panel-stats .display-stats { display: flex; flex-direction: column; gap: 10px; margin-top: 0; flex: 1; min-height: 0; }
+.side-panel-stats .dstat { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 14px; }
+.side-panel-stats .dstat .num { font-size: clamp(26px, 2.6vw, 36px); }
 .world-list { flex: 1 1 auto; background: var(--display-panel); border: 1px solid #452a75; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; }
 .world-list h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--display-soft); margin: 0 0 8px; font-weight: 700; flex: none; }
 .world-list-scroll { overflow: hidden; flex: 1 1 auto; min-height: 0; }

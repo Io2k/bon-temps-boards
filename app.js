@@ -544,6 +544,13 @@
       loadStateOutlines().then(function () { addStateOutlines(map); });
       refreshDisplay(true);
       setInterval(function () { refreshDisplay(false); }, 15000);
+      // Tap the side column to flip it to the other panel now.
+      var sideCol = $("sideCol");
+      if (sideCol) sideCol.addEventListener("click", function () {
+        if (!worldAvailable) return;
+        showSidePanel((sideIdx + 1) % sidePanels.length);
+        stopSideRotation(); startSideRotation();
+      });
       loadAdSlots(board.id).then(function (slots) {
         ads = slots.length ? slots : [{
           sponsor_name: "Your Business Here",
@@ -580,6 +587,36 @@
       }
     }
     var worldScrollTimer = null, worldPauseUntil = 0, worldSig = "";
+    // Side-column switcher: the stats panel and the "From farther away"
+    // panel share the column and cross-fade every few seconds. When there
+    // are no non-mainland check-ins, the stats panel just stays put.
+    var sidePanels = ["statsPanel", "worldListWrap"], sideIdx = 0, sideTimer = null, worldAvailable = false;
+    var SIDE_SWITCH_MS = 7000;
+    function showSidePanel(i) {
+      sideIdx = i;
+      sidePanels.forEach(function (id, k) {
+        var el = $(id);
+        if (!el) return;
+        var show = k === i;
+        el.classList.toggle("is-hidden", !show);
+        el.setAttribute("aria-hidden", show ? "false" : "true");
+      });
+    }
+    function startSideRotation() {
+      if (sideTimer) return;
+      sideTimer = setInterval(function () {
+        if (!worldAvailable) return;
+        showSidePanel((sideIdx + 1) % sidePanels.length);
+      }, SIDE_SWITCH_MS);
+    }
+    function stopSideRotation() {
+      if (sideTimer) { clearInterval(sideTimer); sideTimer = null; }
+    }
+    function updateSideSwitcher() {
+      if (!worldAvailable) { showSidePanel(0); stopSideRotation(); return; }
+      showSidePanel(sideIdx % sidePanels.length);
+      startSideRotation();
+    }
     function renderWorldList(worldPins) {
       var wrap = $("worldListWrap"), list = $("worldList"), scroller = $("worldListScroll");
       if (!wrap || !list || !scroller) return;
@@ -587,11 +624,12 @@
       if (sig === worldSig) return; // nothing changed — keep the scroll where it is
       worldSig = sig;
       if (!worldPins.length) {
-        wrap.classList.add("hidden");
+        worldAvailable = false;
         if (worldScrollTimer) { clearInterval(worldScrollTimer); worldScrollTimer = null; }
+        updateSideSwitcher();
         return;
       }
-      wrap.classList.remove("hidden");
+      worldAvailable = true;
       list.innerHTML = "";
       worldPins.forEach(function (p) {
         var li = document.createElement("li");
@@ -616,6 +654,7 @@
           scroller.scrollTop += 1;
         }
       }, 50);
+      updateSideSwitcher();
     }
     var displayFitWidth = 0, displayFitHeight = 0;
     function fitDisplayMap() {
