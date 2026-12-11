@@ -576,6 +576,21 @@
         }
       }, 50);
     }
+    var displayFitWidth = 0;
+    function fitDisplayMap() {
+      // The map's width changes when the "From farther away" list
+      // appears or disappears, and Leaflet doesn't notice on its own —
+      // re-fit the North America framing whenever the width moves.
+      if (!map) return;
+      var w = map.getContainer().clientWidth;
+      if (!w || w === displayFitWidth) return;
+      displayFitWidth = w;
+      map.invalidateSize();
+      var lonSpan = NA_BOUNDS[1][1] - NA_BOUNDS[0][1];
+      var z = Math.log2(w / (lonSpan / 360 * 256));
+      map.setView([35, -110], z);
+      map.setMinZoom(z);
+    }
     function refreshDisplay(first) {
       if (!board) return;
       Promise.all([loadPins(board.id), loadApprovedComments(board.id, 50)])
@@ -594,6 +609,7 @@
             }
           });
           renderWorldList(worldPins);
+          fitDisplayMap();
           renderStats("stat", computeStats(pins));
           renderLatest($("latestList"), pins, 5);
           var tick = $("tickerText");
