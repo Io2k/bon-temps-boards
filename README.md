@@ -13,6 +13,8 @@ GitHub `main`).
 ## Pages
 
 - `index.html` — home: board list, how it works, board types, the story.
+- `about.html` — what Bon Temps Boards is, where it comes from, how boards work, who it&rsquo;s for. Static page, no JavaScript.
+- `contact.html` — contact by email only: bontemps@applifyhq.com (forwards to the owner&rsquo;s Gmail). Static page, no JavaScript.
 - `board.html?slug=eunice-mg27` — visitor check-in (hometown + optional
   name + optional note) and the live Leaflet map (US + world).
 - `display.html?board=eunice-mg27` — the big downtown screen: live map,
