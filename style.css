@@ -285,10 +285,10 @@ body.display { background: var(--display-bg); color: var(--display-ink); }
 }
 .display-ticker .t-tag { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--gold-bright); }
 .display-ticker .t-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.display-bottom { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 12px; }
-@media (max-width: 700px) { .display-bottom { grid-template-columns: 1fr; } }
+.display-bottom { margin-top: 12px; }
 .display-bottom h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--display-soft); margin: 0 0 8px; font-weight: 700; }
-.dlatest ul { list-style: none; margin: 0; padding: 0; }
+.dlatest ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+@media (max-width: 700px) { .dlatest ul { grid-template-columns: 1fr; } }
 .dlatest li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #37205f; font-size: 15px; }
 .dlatest li:last-child { border-bottom: 0; }
 .dlatest .who { color: #fff; font-weight: 600; }

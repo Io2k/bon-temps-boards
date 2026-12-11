@@ -16,12 +16,15 @@ GitHub `main`).
 - `board.html?slug=eunice-mg27` — visitor check-in (hometown + optional
   name + optional note) and the live Leaflet map (US + world).
 - `display.html?board=eunice-mg27` — the big downtown screen: live map,
-  stats, ticker, latest arrivals, rotating local sponsor slots. The whole
-  page fits on one screen (no scroll) on a standard flat-panel TV. The map
-  is zoomed to the mainland US with state outlines; Alaska and Hawaii get
-  small inset maps in the corner. Check-ins from outside the mainland US
-  appear as text in a slim "From farther away" side list that auto-scrolls
-  when it outgrows the space.
+  stats, ticker, latest arrivals. The whole page fits on one screen
+  (no scroll) on a standard flat-panel TV, and the map is the majority
+  of the screen. The map is zoomed to the mainland US with state
+  outlines; Alaska and Hawaii get small inset maps in the corner.
+  Check-ins from outside the mainland US appear as text in a slim
+  "From farther away" side list that auto-scrolls when it outgrows
+  the space. The local sponsor slot is hidden for now (Dec 11) — the
+  ad code is still in app.js, so restoring it is just re-adding the
+  ad block to display.html.
 - `console.html?board=eunice-mg27` — organizer console, unlocked with a
   moderator code (no accounts).
 
